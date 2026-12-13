@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarPrice ID · Klasifikasi Harga Mobil Bekas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="auth-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close-btn" id="modal-close" aria-label="Tutup modal">✕</button>
+
+      <!-- Modal Tabs -->
+      <div class="modal-tabs">
+        <button class="modal-tab active" id="tab-login" type="button">Masuk</button>
+        <button class="modal-tab" id="tab-register" type="button">Daftar Akun</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" novalidate autocomplete="on">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modal-title">Selamat Datang Kembali</h3>
+          <p class="modal-sub">Masuk untuk menyimpan riwayat prediksi mobil Anda.</p>
+        </div>
+
+        <div class="field" id="field-login-email">
+          <label class="field-label" for="login-email">Email <span class="req">*</span></label>
+          <input id="login-email" type="email" class="inp" placeholder="nama@email.com" required autocomplete="email">
+          <p class="field-err" id="err-login-email">Masukkan alamat email yang valid</p>
+        </div>
+
+        <div class="field" id="field-login-password">
+          <label class="field-label" for="login-password">Kata Sandi <span class="req">*</span></label>
+          <input id="login-password" type="password" class="inp" placeholder="Minimal 6 karakter" required autocomplete="current-password">
+          <p class="field-err" id="err-login-password">Kata sandi tidak boleh kosong</p>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btn-submit-login">
+          <span class="btn-idle">Masuk Sekarang</span>
+          <span class="btn-loading" hidden>
+            <svg class="spin" viewBox="0 0 24 24" fill="none" width="18" height="18">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" stroke-dasharray="20 40" stroke-linecap="round"/>
+            </svg>
+            Memverifikasi…
+          </span>
+        </button>
+
+        <p class="modal-switch-text">
+          Belum punya akun? <a href="#" id="switch-to-register">Daftar gratis di sini</a>
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form" novalidate autocomplete="on" hidden>
+        <div class="modal-header">
+          <h3 class="modal-title">Buat Akun Pengunjung</h3>
+          <p class="modal-sub">Daftar akun gratis untuk akses riwayat tanpa batas.</p>
+        </div>
+
+        <div class="field" id="field-reg-name">
+          <label class="field-label" for="reg-name">Nama Lengkap <span class="req">*</span></label>
+          <input id="reg-name" type="text" class="inp" placeholder="mis. Budi Santoso" required autocomplete="name">
+          <p class="field-err" id="err-reg-name">Nama minimal 2 karakter</p>
+        </div>
+
+        <div class="field" id="field-reg-email">
+          <label class="field-label" for="reg-email">Email <span class="req">*</span></label>
+          <input id="reg-email" type="email" class="inp" placeholder="nama@email.com" required autocomplete="email">
+          <p class="field-err" id="err-reg-email">Format email tidak valid</p>
+        </div>
+
+        <div class="field" id="field-reg-password">
+          <label class="field-label" for="reg-password">Kata Sandi <span class="req">*</span></label>
+          <input id="reg-password" type="password" class="inp" placeholder="Minimal 6 karakter" required autocomplete="new-password">
+          <p class="field-err" id="err-reg-password">Kata sandi minimal 6 karakter</p>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btn-submit-register">
+          <span class="btn-idle">Daftar Akun Baru</span>
+          <span class="btn-loading" hidden>
+            <svg class="spin" viewBox="0 0 24 24" fill="none" width="18" height="18">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" stroke-dasharray="20 40" stroke-linecap="round"/>
+            </svg>
+            Mendaftarkan…
+          </span>
+        </button>
+
+        <p class="modal-switch-text">
+          Sudah punya akun? <a href="#" id="switch-to-login">Masuk di sini</a>
+        </p>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon">🚗</span>
+        <span class="brand-name">CarPrice<strong>ID</strong></span>
+      </a>
+      
+      <div class="header-right">
+        <nav class="header-nav">
+          <a href="#predict-section" class="nav-link">Prediksi</a>
+          <a href="#compare-section" class="nav-link">Komparasi</a>
+          <a href="#inspection-section" class="nav-link">Inspeksi</a>
+          <a href="#history-section" class="nav-link">Riwayat</a>
+          <a href="#model-section" class="nav-link">Model</a>
+        </nav>
+
+        <!-- Dark Mode Toggle Button -->
+        <button type="button" class="btn-theme-toggle" id="theme-toggle" aria-label="Ganti mode gelap/terang" title="Ganti mode gelap/terang">
+          <span class="theme-icon theme-icon-sun">☀️</span>
+          <span class="theme-icon theme-icon-moon">🌙</span>
+        </button>
+
+        <!-- Auth buttons / User Profile -->
+        <div class="auth-bar" id="auth-bar">
+          <div class="auth-guest" id="auth-guest">
+            <button type="button" class="btn-header-ghost" id="open-login-btn">Masuk</button>
+            <button type="button" class="btn-header-solid" id="open-register-btn">Daftar</button>
+          </div>
+          <div class="auth-user" id="auth-user" hidden>
+            <span class="user-pill">
+              <span class="user-avatar" id="user-avatar">👤</span>
+              <span class="user-name" id="user-display-name">Pengunjung</span>
+            </span>
+            <button type="button" class="btn-logout" id="logout-btn" title="Keluar">Keluar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <div class="hero-pill">🤖 Didukung Machine Learning</div>
+        <h1 class="hero-title">Prediksi Harga<br><span class="hero-accent">Mobil Bekas</span><br>Indonesia</h1>
+        <p class="hero-desc">Masukkan spesifikasi mobilmu dan dapatkan estimasi kategori harga instan, simulasi cicilan, serta proyeksi depresiasi nilai.</p>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-val">21.508</span>
+            <span class="hero-stat-label">Data Latih</span>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-val" id="stat-accuracy">—</span>
+            <span class="hero-stat-label">Akurasi Model</span>
+          </div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat">
+            <span class="hero-stat-val">4</span>
+            <span class="hero-stat-label">Kategori Harga</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 420 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="210" cy="265" rx="160" ry="12" fill="#000" opacity="0.12"/>
+          <rect x="30" y="150" width="360" height="88" rx="14" fill="#1e40af"/>
+          <path d="M110 150 L155 95 Q165 83 182 83 L238 83 Q255 83 265 95 L310 150Z" fill="#2563eb"/>
+          <path d="M160 148 L185 103 Q189 96 196 96 L224 96 Q231 96 235 103 L260 148Z" fill="#bfdbfe" opacity="0.85"/>
+          <line x1="210" y1="150" x2="210" y2="232" stroke="#1e3a8a" stroke-width="2"/>
+          <rect x="340" y="170" width="40" height="22" rx="6" fill="#1e3a8a"/>
+          <ellipse cx="368" cy="181" rx="13" ry="8" fill="#fef08a"/>
+          <ellipse cx="368" cy="181" rx="7" ry="5" fill="#fde047"/>
+          <rect x="30" y="170" width="22" height="20" rx="4" fill="#fca5a5" opacity="0.9"/>
+          <circle cx="130" cy="232" r="36" fill="#0f172a"/>
+          <circle cx="130" cy="232" r="23" fill="#334155"/>
+          <circle cx="130" cy="232" r="10" fill="#94a3b8"/>
+          <circle cx="290" cy="232" r="36" fill="#0f172a"/>
+          <circle cx="290" cy="232" r="23" fill="#334155"/>
+          <circle cx="290" cy="232" r="10" fill="#94a3b8"/>
+          <rect x="310" y="30" width="100" height="52" rx="10" fill="white" opacity="0.95" filter="url(#s)"/>
+          <text x="322" y="52" font-family="Inter,sans-serif" font-size="10" fill="#64748b">Kategori</text>
+          <text x="322" y="68" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#15803d">Menengah</text>
+          <rect x="10" y="40" width="90" height="48" rx="10" fill="white" opacity="0.95" filter="url(#s)"/>
+          <text x="22" y="61" font-family="Inter,sans-serif" font-size="10" fill="#64748b">Confidence</text>
+          <text x="22" y="76" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#2563eb">72.4%</text>
+          <defs>
+            <filter id="s" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.12"/>
+            </filter>
+          </defs>
+        </svg>
+      </div>
+    </div>
+    <div class="hero-wave">
+      <svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60Z" fill="var(--slate-50)"/></svg>
+    </div>
+  </section>
+
+  <!-- PREDICT SECTION -->
+  <main class="main-wrap" id="predict-section">
+    <div class="container predict-grid">
+
+      <!-- FORM -->
+      <div class="card form-card" id="form-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Spesifikasi Mobil</h2>
+            <p class="card-sub">Semua field wajib diisi untuk kalkulasi harga</p>
+          </div>
+        </div>
+
+        <form id="predict-form" novalidate autocomplete="off">
+
+          <div class="field" id="field-brand">
+            <label class="field-label">Merek <span class="req">*</span></label>
+            <div id="ss-brand" class="ss-host"></div>
+            <input type="hidden" id="brand">
+            <p class="field-err" id="err-brand">Pilih merek mobil</p>
+          </div>
+
+          <div class="field" id="field-model">
+            <label class="field-label">Model / Tipe Mobil <span class="req">*</span></label>
+            <div id="ss-model" class="ss-host"></div>
+            <input type="hidden" id="model">
+            <p class="field-err" id="err-model">Pilih model mobil</p>
+          </div>
+
+          <div class="field-row">
+            <div class="field" id="field-year">
+              <label class="field-label" for="year">Tahun <span class="req">*</span></label>
+              <input id="year" type="number" class="inp" min="1990" max="2026" placeholder="mis. 2020">
+              <p class="field-err" id="err-year">Tahun tidak valid (1990–2026)</p>
+            </div>
+            <div class="field" id="field-kilometer">
+              <label class="field-label" for="kilometer">Kilometer <span class="req">*</span></label>
+              <input id="kilometer" type="number" class="inp" min="0" max="500000" placeholder="mis. 45000">
+              <p class="field-err" id="err-kilometer">Masukkan kilometer yang valid</p>
+            </div>
+          </div>
+
+          <div class="field" id="field-location">
+            <label class="field-label">Kota / Lokasi <span class="req">*</span></label>
+            <div id="ss-location" class="ss-host"></div>
+            <input type="hidden" id="location">
+            <p class="field-err" id="err-location">Pilih kota</p>
+          </div>
+
+          <div class="field" id="field-machine_type">
+            <label class="field-label">Transmisi <span class="req">*</span></label>
+            <div class="radio-group" id="machine_type-group"></div>
+            <input type="hidden" id="machine_type">
+            <p class="field-err" id="err-machine_type">Pilih tipe transmisi</p>
+          </div>
+
+          <button type="submit" class="btn-submit" id="submit-btn">
+            <span class="btn-idle" id="btn-idle">Prediksi Sekarang →</span>
+            <span class="btn-loading" id="btn-loading" hidden>
+              <svg class="spin" viewBox="0 0 24 24" fill="none" width="18" height="18">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" stroke-dasharray="20 40" stroke-linecap="round"/>
+              </svg>
+              Memproses…
+            </span>
+          </button>
+        </form>
+      </div>
+
+      <!-- RESULT -->
+      <div class="card result-card" id="result-card" hidden>
+        <!-- Printable Certificate Header (only appears when printing) -->
+        <div class="print-certificate-header">
+          <div class="cert-watermark">SERTIFIKAT RESMI CARPRICE ID</div>
+          <h2>SERTIFIKAT ESTIMASI VALUASI PASAR MOBIL BEKAS</h2>
+          <p>Diterbitkan oleh Sistem Intelijen Mesin CarPrice ID Indonesia</p>
+          <div class="cert-meta-row">
+            <span>Tanggal Cetak: <strong id="cert-date">—</strong></span>
+            <span>Kode Verifikasi: <strong id="cert-code">CPI-2026-OK</strong></span>
+          </div>
+        </div>
+
+        <div class="card-header no-print">
+          <div>
+            <h2 class="card-title">Hasil Prediksi & Analisis</h2>
+            <p class="card-sub" id="result-subtitle">—</p>
+          </div>
+          <button class="btn-new" id="reset-btn">+ Prediksi Baru</button>
+        </div>
+
+        <!-- Category badge + range -->
+        <div class="result-hero-row">
+          <span class="result-badge" id="result-badge">—</span>
+          <div>
+            <div class="result-range" id="result-range">—</div>
+            <div class="result-hint">estimasi rentang harga wajar pasar</div>
+          </div>
+        </div>
+
+        <!-- Donut + prob list -->
+        <div class="donut-row">
+          <div class="donut-wrap">
+            <svg viewBox="0 0 120 120" class="donut-svg">
+              <circle class="donut-bg-circle" cx="60" cy="60" r="50"/>
+              <circle class="donut-arc" id="donut-arc" cx="60" cy="60" r="50"
+                      stroke-dasharray="314.16" stroke-dashoffset="314.16"
+                      transform="rotate(-90 60 60)"/>
+            </svg>
+            <div class="donut-center">
+              <span class="donut-pct" id="donut-pct">0%</span>
+              <span class="donut-lbl">keyakinan</span>
+            </div>
+          </div>
+          <div class="prob-list" id="prob-list"></div>
+        </div>
+
+        <!-- Summary chips -->
+        <div class="result-chips" id="result-chips"></div>
+
+        <!-- =============================================
+             ADVANCED FEATURE 1: SIMULASI KREDIT & CICILAN
+             ============================================= -->
+        <div class="result-expandable-card">
+          <div class="rec-header">
+            <div>
+              <h3 class="rec-title">💰 Simulasi Kredit & Estimasi Cicilan</h3>
+              <p class="rec-sub">Hitung estimasi Down Payment (DP) dan cicilan bulanan</p>
+            </div>
+          </div>
+          <div class="rec-body">
+            <!-- DP Selection -->
+            <div class="calc-row">
+              <label class="calc-label">Uang Muka (DP): <strong id="dp-pct-label">20%</strong> (<span id="dp-rp-label">Rp 0 Jt</span>)</label>
+              <div class="pill-group" id="dp-pills">
+                <button type="button" class="pill-opt" data-dp="10">10%</button>
+                <button type="button" class="pill-opt active" data-dp="20">20%</button>
+                <button type="button" class="pill-opt" data-dp="30">30%</button>
+                <button type="button" class="pill-opt" data-dp="40">40%</button>
+              </div>
+            </div>
+
+            <!-- Tenor Selection -->
+            <div class="calc-row">
+              <label class="calc-label">Jangka Waktu (Tenor): <strong id="tenor-label">3 Tahun (36 Bulan)</strong></label>
+              <div class="pill-group" id="tenor-pills">
+                <button type="button" class="pill-opt" data-years="1">1 Thn</button>
+                <button type="button" class="pill-opt" data-years="2">2 Thn</button>
+                <button type="button" class="pill-opt active" data-years="3">3 Thn</button>
+                <button type="button" class="pill-opt" data-years="4">4 Thn</button>
+                <button type="button" class="pill-opt" data-years="5">5 Thn</button>
+              </div>
+            </div>
+
+            <!-- Calculation Result Box -->
+            <div class="calc-result-box">
+              <div class="calc-stat">
+                <span class="calc-stat-lbl">Estimasi Angsuran / Bulan</span>
+                <span class="calc-stat-val" id="calc-monthly-val">Rp 0 / bln</span>
+              </div>
+              <div class="calc-stat-divider"></div>
+              <div class="calc-stat">
+                <span class="calc-stat-lbl">Total Pembayaran Pertama</span>
+                <span class="calc-stat-val sub" id="calc-first-pay-val">Rp 0</span>
+              </div>
+            </div>
+            <p class="calc-note">*Estimasi berdasarkan bunga flat 7% p.a. Biaya administrasi & asuransi disimulasikan 5% dari DP.</p>
+          </div>
+        </div>
+
+        <!-- =============================================
+             ADVANCED FEATURE 2: PROYEKSI DEPRESIASI 1-3 TAHUN
+             ============================================= -->
+        <div class="result-expandable-card">
+          <div class="rec-header">
+            <div>
+              <h3 class="rec-title">📉 Proyeksi Depresiasi Nilai (1–3 Tahun ke Depan)</h3>
+              <p class="rec-sub">Estimasi nilai pasar mobil ini dengan pemakaian normal (~15.000 km/tahun)</p>
+            </div>
+          </div>
+          <div class="deprec-grid" id="deprec-grid">
+            <!-- Populated via script.js -->
+          </div>
+        </div>
+
+        <!-- =============================================
+             ADVANCED FEATURE 2B: ESTIMASI PAJAK & BIAYA RAWAT (TCO)
+             ============================================= -->
+        <div class="result-expandable-card">
+          <div class="rec-header">
+            <div>
+              <h3 class="rec-title">🏷️ Estimasi Pajak Tahunan (PKB) & Biaya Operasional (TCO)</h3>
+              <p class="rec-sub">Perkiraan pengeluaran rutin tahunan (Pajak STNK, Servis Berkala, Konsumsi BBM)</p>
+            </div>
+          </div>
+          <div class="tco-grid" id="tco-grid">
+            <div class="tco-card">
+              <span class="tco-lbl">Pajak Kendaraan (PKB) / Thn</span>
+              <strong class="tco-val" id="tco-tax-val">Rp 0</strong>
+              <span class="tco-sub">SWDKLLJ + NJKB PKB ~1.5–2%</span>
+            </div>
+            <div class="tco-card">
+              <span class="tco-lbl">Estimasi Servis / Tahun</span>
+              <strong class="tco-val" id="tco-service-val">Rp 0</strong>
+              <span class="tco-sub">2x ganti oli + filter & tune up</span>
+            </div>
+            <div class="tco-card">
+              <span class="tco-lbl">Estimasi BBM / Tahun</span>
+              <strong class="tco-val" id="tco-fuel-val">Rp 0</strong>
+              <span class="tco-sub">Asumsi 12.000 km/thn (1:12 km/L)</span>
+            </div>
+            <div class="tco-card tco-card--total">
+              <span class="tco-lbl">Total Biaya Rawat / Tahun</span>
+              <strong class="tco-val text-blue" id="tco-total-val">Rp 0</strong>
+              <span class="tco-sub">Perkiraan biaya operasional</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================
+             ADVANCED FEATURE 3: PRINT / PDF EXPORT
+             ============================================= -->
+        <div class="result-actions no-print">
+          <button type="button" class="btn-action-outline" id="btn-print-report">
+            📄 Cetak / Download PDF Laporan
+          </button>
+        </div>
+
+        <!-- Printable Footer -->
+        <div class="print-certificate-footer">
+          <p>Laporan ini dibuat secara otomatis oleh model Random Forest Machine Learning CarPrice ID berdasarkan data historis pasar mobil Indonesia. Dokumen ini dapat digunakan sebagai acuan negosiasi harga jual-beli.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- =============================================
+       ADVANCED FEATURE 4: KOMPARASI 2 MOBIL (CAR COMPARISON)
+       ============================================= -->
+  <section class="section section--alt" id="compare-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">⚔️ Komparasi 2 Mobil</h2>
+          <p class="section-sub">Bandingkan nilai pasar dan kelayakan 2 pilihan mobil sekaligus</p>
+        </div>
+      </div>
+
+      <div class="compare-container">
+        <!-- Input Form Mobil A & B -->
+        <div class="compare-forms-grid">
+          <!-- Mobil A -->
+          <div class="compare-card">
+            <div class="compare-card-badge badge-a">Mobil A</div>
+            <div class="field">
+              <label class="field-label">Merek Mobil A</label>
+              <select id="cmp-brand-a" class="inp"><option value="">Pilih merek…</option></select>
+            </div>
+            <div class="field">
+              <label class="field-label">Model Mobil A</label>
+              <select id="cmp-model-a" class="inp"><option value="">Pilih model…</option></select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label">Tahun</label>
+                <input id="cmp-year-a" type="number" class="inp" min="1990" max="2026" value="2019">
+              </div>
+              <div class="field">
+                <label class="field-label">Kilometer</label>
+                <input id="cmp-km-a" type="number" class="inp" min="0" value="50000">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label">Kota</label>
+                <select id="cmp-loc-a" class="inp"><option value="">Pilih kota…</option></select>
+              </div>
+              <div class="field">
+                <label class="field-label">Transmisi</label>
+                <select id="cmp-trans-a" class="inp"><option value="Automatic">Automatic</option><option value="Manual">Manual</option></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobil B -->
+          <div class="compare-card">
+            <div class="compare-card-badge badge-b">Mobil B</div>
+            <div class="field">
+              <label class="field-label">Merek Mobil B</label>
+              <select id="cmp-brand-b" class="inp"><option value="">Pilih merek…</option></select>
+            </div>
+            <div class="field">
+              <label class="field-label">Model Mobil B</label>
+              <select id="cmp-model-b" class="inp"><option value="">Pilih model…</option></select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label">Tahun</label>
+                <input id="cmp-year-b" type="number" class="inp" min="1990" max="2026" value="2021">
+              </div>
+              <div class="field">
+                <label class="field-label">Kilometer</label>
+                <input id="cmp-km-b" type="number" class="inp" min="0" value="30000">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label">Kota</label>
+                <select id="cmp-loc-b" class="inp"><option value="">Pilih kota…</option></select>
+              </div>
+              <div class="field">
+                <label class="field-label">Transmisi</label>
+                <select id="cmp-trans-b" class="inp"><option value="Automatic">Automatic</option><option value="Manual">Manual</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Compare Button -->
+        <button type="button" class="btn-submit btn-compare-action" id="btn-do-compare">
+          <span class="btn-idle">Bandingkan Kedua Mobil Sekarang ⚔️</span>
+          <span class="btn-loading" hidden>Membandingkan…</span>
+        </button>
+
+        <!-- Comparison Result Display -->
+        <div class="compare-result-card" id="compare-result-card" hidden>
+          <div class="cmp-res-grid">
+            <div class="cmp-res-col" id="cmp-res-col-a">
+              <!-- Populated by JS -->
+            </div>
+            <div class="cmp-res-vs">VS</div>
+            <div class="cmp-res-col" id="cmp-res-col-b">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <div class="cmp-conclusion-box" id="cmp-conclusion-box">
+            <!-- Insight & recommendation -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================
+       ADVANCED FEATURE 5: CHECKLIST INSPEKSI MOBIL BEKAS
+       ============================================= -->
+  <section class="section" id="inspection-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">🔍 Checklist Inspeksi Lapangan</h2>
+          <p class="section-sub">Panduan cek kondisi fisik mobil bekas sebelum bertransaksi</p>
+        </div>
+      </div>
+
+      <div class="inspection-grid">
+        <!-- Dokumen & Legalitas -->
+        <div class="inspect-category">
+          <h3 class="inspect-cat-title">📄 Dokumen & Surat-Surat</h3>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> BPKB Asli & Faktur Pembelian cocok</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> STNK hidup, pajak aktif & nama sesuai</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> No. Rangka & No. Mesin akur dengan dokumen</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Buku servis berkala & kunci cadangan ada</label>
+        </div>
+
+        <!-- Ruang Mesin & Transmisi -->
+        <div class="inspect-category">
+          <h3 class="inspect-cat-title">⚙️ Ruang Mesin & Transmisi</h3>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Bebas rembesan oli pada paking & sil mesin</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Suara mesin halus & rata saat stasioner</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Knalpot tidak berasap putih atau pekat</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Perpindahan gigi transmisi halus & responsif</label>
+        </div>
+
+        <!-- Bodi & Rangka Bebas Tabrak -->
+        <div class="inspect-category">
+          <h3 class="inspect-cat-title">🛡️ Bodi Bebas Tabrak & Karat</h3>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Nat & celah bodi (panel gap) presisi rata</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Tulang apron & pilar chasis bebas bekas las/ketokan</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Cat orisinil / tidak ada belang tebal dempul</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Kolong mobil bersih dari karat keropos</label>
+        </div>
+
+        <!-- Interior Bebas Banjir & Kelistrikan -->
+        <div class="inspect-category">
+          <h3 class="inspect-cat-title">💧 Interior Bebas Banjir & AC</h3>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Bebas bau apek / lumpur di bawah karpet</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Rel jok & kolong dashboard bebas karat banjir</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> AC dingin merata & blower tidak berisik</label>
+          <label class="inspect-item"><input type="checkbox" class="chk-inspect"> Power window, lampu, & audio berfungsi normal</label>
+        </div>
+      </div>
+
+      <!-- Skor Hasil Inspeksi -->
+      <div class="inspect-score-card">
+        <div>
+          <h4 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--slate-900);">Status Kelayakan Hasil Inspeksi</h4>
+          <p style="margin: 4px 0 0; font-size: .84rem; color: var(--slate-500);" id="inspect-score-desc">Centang item di atas saat memeriksa kondisi mobil langsung</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <span class="inspect-score-val" id="inspect-score-val">0 / 16 Poin</span>
+          <span class="result-badge" id="inspect-badge" style="display: none;">—</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY SECTION -->
+  <section class="section section--alt" id="history-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Riwayat Prediksi</h2>
+          <p class="section-sub" id="history-sub-desc">Tersimpan di browser Anda</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <input type="text" id="search-history-input" class="inp" placeholder="🔍 Cari riwayat…" style="padding: 6px 12px; font-size: .82rem; width: 170px;">
+          <button type="button" class="btn-ghost-primary" id="btn-export-csv" title="Download data riwayat dalam format Excel / CSV">📥 Unduh CSV</button>
+          <button class="btn-ghost-danger" id="clear-history" hidden>🗑 Hapus</button>
+        </div>
+      </div>
+      <div class="history-grid" id="history-grid">
+        <div class="history-empty" id="history-empty">
+          <div class="history-empty-icon">🕐</div>
+          <p>Belum ada riwayat prediksi.</p>
+          <p class="text-muted">Coba prediksi mobil pertamamu!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODEL INFO SECTION -->
+  <section class="section section--alt" id="model-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Informasi Model</h2>
+          <p class="section-sub">Performa evaluasi pada data uji</p>
+        </div>
+      </div>
+      <div class="model-top-grid" id="model-top-grid">
+        <div class="skeleton-block" style="height:80px"></div>
+      </div>
+      <div class="model-class-grid" id="model-class-grid"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>🚗 <strong>CarPrice ID</strong></span>
+      <span>Dataset: Used Car Indonesia &nbsp;·&nbsp; Model: Random Forest &nbsp;·&nbsp; © 2024</span>
+    </div>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
